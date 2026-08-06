@@ -5,24 +5,33 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import partial
-from typing import Iterator
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 from einops import rearrange
+from torch import nn
 
-from scripts.models.activations import PartialClipActivationHead, effective_gaussian_sh_rest_scale
+from scripts.models.activations import (
+    PartialClipActivationHead,
+    effective_gaussian_sh_rest_scale,
+)
 from scripts.models.attention import PatchEmbed
 from scripts.models.enc_dec import DecoderBlock, EncDecBackbone
-from scripts.models.input_types import EncoderLatent, ModelInput, ModelInputDecoder, ModelInputEncoder
+from scripts.models.input_types import (
+    EncoderLatent,
+    ModelInput,
+    ModelInputDecoder,
+    ModelInputEncoder,
+)
 from scripts.models.vggt_encoder import VGGTEncoder
 from scripts.options import Options
 from scripts.rendering.fused_ssim import fused_ssim
 from scripts.rendering.gs import GaussianRenderer
 from scripts.utils.data import get_rays
+from scripts.utils.shared import autocast_disabled
 
 
 @contextmanager
@@ -35,12 +44,6 @@ def _frozen_parameters(model: nn.Module) -> Iterator[None]:
     finally:
         for parameter, flag in zip(model.parameters(), flags):
             parameter.requires_grad_(flag)
-
-
-def _autocast_disabled(device: torch.device):
-    if device.type == "cuda":
-        return torch.cuda.amp.autocast(enabled=False)
-    return torch.amp.autocast(device_type=device.type, enabled=False)
 
 
 class QuerySplat(nn.Module):
@@ -353,7 +356,7 @@ class QuerySplat(nn.Module):
         loss_total = loss_l1 + 0.2 * loss_ssim
         loss_lpips = None
         if lpips_weight > 0:
-            with _autocast_disabled(predicted.device):
+            with autocast_disabled(predicted.device):
                 loss_lpips = self.lpips_loss(
                     ground_truth.reshape(-1, 3, height, width).float(),
                     predicted.reshape(-1, 3, height, width).float(),

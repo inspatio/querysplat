@@ -10,26 +10,25 @@ import os
 import sys
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 from einops import rearrange
+from torch import nn
 
 from scripts.options import Options
-
+from scripts.utils.shared import autocast_disabled
 
 _PACKAGE_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 _OMEGA_SOURCE = os.path.join(_PACKAGE_ROOT, "third_party", "vggt_omega")
 if _OMEGA_SOURCE not in sys.path:
     sys.path.insert(0, _OMEGA_SOURCE)
 
-from vggt_omega.models.aggregator import (  # noqa: E402
+from vggt_omega.models.aggregator import (
     Aggregator,
     slice_expand_and_flatten,
 )
-from vggt_omega.models.heads.camera_head import CameraHead  # noqa: E402
-from vggt_omega.models.heads.dense_head import DenseHead  # noqa: E402
-from vggt_omega.utils.pose_enc import encoding_to_camera  # noqa: E402
-
+from vggt_omega.models.heads.camera_head import CameraHead
+from vggt_omega.models.heads.dense_head import DenseHead
+from vggt_omega.utils.pose_enc import encoding_to_camera
 
 VGGT_OMEGA_SHA256 = "c02da418b18bb01d0392598d3f6147366bcde1bb70fd08a5e3bf7925b0667934"
 
@@ -40,12 +39,6 @@ def _sha256(path: str) -> str:
         for chunk in iter(lambda: stream.read(16 * 1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-def _autocast_disabled(device: torch.device):
-    if device.type == "cuda":
-        return torch.cuda.amp.autocast(enabled=False)
-    return torch.amp.autocast(device_type=device.type, enabled=False)
 
 
 class VGGTEncoderOutput:
@@ -265,7 +258,7 @@ class VGGTEncoder(nn.Module):
         final_layer: torch.Tensor,
         image_hw: tuple[int, int],
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        with torch.no_grad(), _autocast_disabled(final_layer.device):
+        with torch.no_grad(), autocast_disabled(final_layer.device):
             pose_enc = self.camera_head(
                 [final_layer.float()],
                 patch_token_start=self.aggregator.patch_token_start,
@@ -289,7 +282,7 @@ class VGGTEncoder(nn.Module):
         prepared_images: torch.Tensor,
         image_hw: tuple[int, int],
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        with torch.no_grad(), _autocast_disabled(prepared_images.device):
+        with torch.no_grad(), autocast_disabled(prepared_images.device):
             head_inputs = [None if value is None else value.float() for value in output_list]
             depth, confidence = self.depth_head(
                 head_inputs,
