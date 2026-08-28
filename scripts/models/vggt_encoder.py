@@ -22,7 +22,7 @@ _OMEGA_SOURCE = os.path.join(_PACKAGE_ROOT, "third_party", "vggt_omega")
 if _OMEGA_SOURCE not in sys.path:
     sys.path.insert(0, _OMEGA_SOURCE)
 
-from vggt_omega.models.aggregator import (
+from vggt_omega.models.aggregator import (  # noqa: E402
     Aggregator,
     slice_expand_and_flatten,
 )
