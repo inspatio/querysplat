@@ -1,6 +1,6 @@
 <h1 align="center">QuerySplat: Decoupling Geometry and Appearance Representations in 3DGS Prediction</h1>
 
-<p align="center">Official implementation of <strong>QuerySplat</strong>.</p>
+<p align="center">Official implementation of <strong>QuerySplat</strong> (AAAI 2027).</p>
 
 <p align="center"><a href="https://inspatio.github.io/querysplat/">Project Page</a> &nbsp;|&nbsp; <a href="https://huggingface.co/inspatio/querysplat">Hugging Face</a> &nbsp;|&nbsp; <a href="https://arxiv.org/abs/2608.01186">arXiv</a></p>
 
@@ -10,6 +10,8 @@ This repository contains the official inference implementation of QuerySplat. Th
 
 ## Updates
 
+- **2026-12-30**: Check out our new work [**STAGEs**](https://inspatio.github.io/stages/), a unified feed-forward framework for 3D Gaussian reconstruction of both static and dynamic scenes from images and videos.
+- **2026-12-05**: QuerySplat has been accepted to **AAAI 2027**!
 - **2026-09-18**: Added the paper checkpoint, DL3DV evaluation code and splits, and evaluation results and protocol documentation.
 - **2026-08-04**: Initial release of QuerySplat inference code and pretrained weights.
 
